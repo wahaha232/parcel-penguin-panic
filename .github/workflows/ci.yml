@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  security:
+    uses: ./.github/workflows/security.yml
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node test/run.js
+      - run: node test/browser.js input,layouts,persist,crazygames,gd,gdblocked
+      - run: node test/campaign.js 1 60
+  other-browsers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, browser: firefox }
+          - { os: macos-latest, browser: safari }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: matrix.browser == 'safari'
+        run: sudo safaridriver --enable
+      - run: node test/webdriver.js ${{ matrix.browser }}
