@@ -9,7 +9,8 @@ const name = process.argv[2], PORT = 4455, base = `http://127.0.0.1:${PORT}`;
   try {
     await sleep(2500);
     sid = '/session/' + (await call('POST', '/session', { capabilities: { alwaysMatch: name === 'safari' ? { browserName: 'safari' } : { browserName: 'firefox', 'moz:firefoxOptions': { args: ['-headless'] } } } })).sessionId;
-    const ev = js => call('POST', sid + '/execute/sync', { script: 'return ' + js, args: [] });
+    // geckodriver runs scripts in a sandbox that cannot see the page's let/const, so evaluate inside the page.
+    const ev = async js => JSON.parse(await call('POST', sid + '/execute/sync', { script: 'return window.eval(arguments[0])', args: [`JSON.stringify((${js})??null)`] }));
     const until = async js => { for (let i = 0; i < 200; i++) { const v = await ev(js); if (v) return v; await sleep(50); } throw new Error('timeout: ' + js); };
     await call('POST', sid + '/url', { url: s.url });
     await until('window.__e||(window.__e=[],addEventListener("error",e=>__e.push(e.message)),1)');
