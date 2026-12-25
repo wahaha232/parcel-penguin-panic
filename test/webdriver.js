@@ -4,7 +4,7 @@ const { serve, sleep } = require('./cdp'), { spawn } = require('child_process'),
 const name = process.argv[2], PORT = 4455, base = `http://127.0.0.1:${PORT}`;
 (async () => {
   const s = await serve(), d = spawn(name === 'safari' ? 'safaridriver' : 'geckodriver', ['--port', String(PORT)], { stdio: 'inherit' });
-  const call = async (method, url, body) => { const r = await (await fetch(base + url, { method, body: body && JSON.stringify(body) })).json(); if (r.value && r.value.error) throw new Error(r.value.error + ': ' + r.value.message); return r.value; };
+  const call = async (method, url, body) => { const r = await (await fetch(base + url, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) })).json(); if (r.value && r.value.error) throw new Error(r.value.error + ': ' + r.value.message); return r.value; };
   let sid;
   try {
     await sleep(2500);

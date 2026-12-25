@@ -50,7 +50,7 @@ const tests = {
     await p.go(url + '?3'); assert.equal(await p.ev('D.coins'), 899);
     await click(p, 'shop'); await click(p, 'upslow'); await until(p, 'D.up.slow===1&&D.coins===809');
     await click(p, 'free'); await until(p, 'D.gems===2'); await click(p, 'free'); await until(p, 'D.gems===4'); await click(p, 'free'); await until(p, 'D.gems===6');
-    await sleep(60); assert.equal(await p.ev(btn('free')), null, 'free gems capped at 3 a day');
+    await until(p, `btns.length>0&&!btns.some(b=>b.id==='free')`);
     await click(p, 'close'); await click(p, 'play'); await until(p, `screen==='play'&&eng.lv.n===3`);
     await p.ev(`Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))`);
     assert.equal(await p.ev('overlay==="pause"||overlay==="intro"'), true); await until(p, `Sound.state.ac!=='running'`);

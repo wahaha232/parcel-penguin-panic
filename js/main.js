@@ -231,7 +231,8 @@ function up(e, cancelled) {
   Sound.unlock();
   const p = pointer = toV(e), b = pressed, d = drag;
   pressed = drag = null;
-  if (b) { const now = hitBtn(p); if (!cancelled && !adBusy && now && now.id === b.id) { Sound.play('ui'); now.cb(); sync(); } return; }
+  if (b) { const now = hitBtn(p); if (!cancelled && !adBusy && now && now.id === b.id) { btns = [];   // buttons are one-shot until the next frame redraws them, so a reward cannot be claimed twice
+    Sound.play('ui'); now.cb(); sync(); } return; }
   if (!d || !eng || !eng.parcels.includes(d.p)) return;
   if (!d.moved) { if (!cancelled) selected = selected === d.p ? null : d.p; return; }
   const t = cancelled || !isRunning() ? null : targetAt(p, d.p);
